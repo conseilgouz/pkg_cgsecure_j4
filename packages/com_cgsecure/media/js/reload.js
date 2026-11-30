@@ -11,12 +11,9 @@ document.addEventListener('DOMContentLoaded', function(){
     let lhtaccess = document.querySelector('#logshtaccess');
     let lblockip = document.querySelector('#logsblockip');
     if (lhtaccess) { // reload in logs page
-        if (lhtaccess.value == '0') {
-            reload.style.display = 'none';
-        }
-        if (lblockip && lblockip.value == '0') {
-            reload.style.display = 'none';
-        }
+       if (reload) {
+            reload.style.display = 'none'; // bug : don't show reload button
+       }
     }
     reload.addEventListener('click',function(){
         security = document.querySelector('input[id="jform_security"]');

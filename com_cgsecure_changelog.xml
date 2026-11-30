@@ -2,6 +2,17 @@
     <changelog>
 		<element>com_cgsecure</element>
 		<type>package</type>
+		<version>4.1.6</version>
+        <note>
+            <item>Update : 30/11/2026</item>
+        </note>
+        <fix>
+            <item>IP Log : don't show reload button, causes parameters reset</item>
+        </fix>
+	</changelog>
+    <changelog>
+		<element>com_cgsecure</element>
+		<type>package</type>
 		<version>4.1.5</version>
         <note>
             <item>Update : 27/11/2026</item>
