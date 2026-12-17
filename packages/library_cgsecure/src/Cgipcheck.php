@@ -70,7 +70,7 @@ class Cgipcheck
         return CGSecureHelper::deleteLatest_ips($ip);
     }
     // Check if IP is allowed or not
-    public static function check_ip($plugin, $context): bool
+    public static function check_ip($plugin, String $context): bool
     {
         $plugin->loadLanguage();
         if (!self::$params) {
@@ -335,7 +335,7 @@ class Cgipcheck
         return true; // everything is OK
     }
     // Report hacking blocked by htaccess
-    public static function report_hacker($plugin, $message, $errtype, $ip,$is_ai = false)
+    public static function report_hacker($plugin, $message, $errtype, $ip, $is_ai = false, $ai_agent = '')
     {
         if (!self::$params) {
             self::$params = CGSecureHelper::getParams();
@@ -355,6 +355,9 @@ class Cgipcheck
             try {
                 if (!$is_ai || ($is_ai && self::$params->blockai == 2)) {
                     self::report($plugin.' : '.$message, $ip); // report hacker
+                }
+                if ($is_ai) {
+                    CGSecureHelper::getLatest_ais($ai_agent);
                 }
             } catch (\RuntimeException $e) {
                 $err = $plugin.' : Exception Report : '.$e->getMessage();
@@ -493,7 +496,7 @@ class Cgipcheck
             'Accept: application/json;',
             'Key: ' .$key ,
         ]);
-        
+
         $result = curl_exec($ch);
         return json_decode($result);
     }

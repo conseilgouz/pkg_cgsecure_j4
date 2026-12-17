@@ -270,11 +270,11 @@ class PlgSystemCgsecureInstallerInstallerScript
             );
         }
         // make sure we use the latest version
-        if (!class_exists('CGSecureHelper414')) {
-            include_once(JPATH_SITE . '/libraries/cgsecure/src/Helper/CGSecureHelper414.php');
+        if (!class_exists('CGSecureHelper418')) {
+            include_once(JPATH_SITE . '/libraries/cgsecure/src/Helper/CGSecureHelper418.php');
         }
         // Check if HTACCESS file has to be updated
-        $helper = new \ConseilGouz\CGSecure\Helper\CGSecureHelper414();
+        $helper = new \ConseilGouz\CGSecure\Helper\CGSecureHelper418();
         $serverConfigFile = $helper->getServerConfigFile('.htaccess');
         if (!$serverConfigFile) { // no .htaccess file
             return;

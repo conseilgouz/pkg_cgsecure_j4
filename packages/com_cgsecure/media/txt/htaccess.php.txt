@@ -25,14 +25,23 @@ if (!defined('_JDEFINES')) {
     define('JPATH_BASE', dirname(__DIR__));
     require_once JPATH_BASE . '/includes/defines.php';
 }
+$user_agent = ''; // unknown
+if ($_GET['e'] == 88) { // AI : check if already blocked
+    $user_agent = trim($_GET['m'], '_');// $_SERVER['HTTP_USER_AGENT'];
+}
+if (getLatest_ais($user_agent)) {
+    http_response_code(403);
+    die('403 - Restricted access');
+} // already blocked : die
+
 // no need to load anything to check if already in latest ips file
 $ipHelper = JPATH_SITE . '/libraries/vendor/joomla/utilities/src/IpHelper.php';
 if (is_file($ipHelper)) {
     include_once $ipHelper;
 }
-$ip = IpHelper::getIp();//  $_SERVER['REMOTE_ADDR'];
-//$ip = '218.92.1.270'; // test hackeur chinois
 
+$ip = IpHelper::getIp();//  $_SERVER['REMOTE_ADDR'];
+// $ip = '218.92.1.270'; // test hackeur chinois
 if (getLatest_ips($ip)) {
     http_response_code(403);
     die('403 - Restricted access');
@@ -109,10 +118,10 @@ if (CGSecureHelper::whiteList($ip)) { // white list : display error message
 }
 
 if (Cgipcheck::getLatest_ips($ip)) {
-// check and store new ip 
+    // check and store new ip
     http_response_code(403);
     die('Restricted access');
-} 
+}
 
 $security = $cgsecure_params->security;
 $user 	  = $app->getIdentity();
@@ -134,6 +143,7 @@ $errtype = "e"; // supposed blocking error
 $err = "Wrong message";
 $block = "";
 $is_ai = false;
+$ai_agent = '';
 if (isset($_SERVER['REDIRECT_STATUS'])) {
     $tmp .= '<h3>';
     $line = substr($req, 0, 300);
@@ -147,6 +157,9 @@ if (isset($_SERVER['REDIRECT_STATUS'])) {
             if ($value == 88) {
                 $is_ai = true;
             }
+        }
+        if ($is_ai && $key == 'm') {
+            $ai_agent = trim($value, '_');
         }
         if ($key == "t") {
             $errtype = substr($value, 0, 1);
@@ -173,7 +186,7 @@ if (($cgsecure_params->logging_ht == 1) || (($cgsecure_params->logging_ht == 2) 
 // CG Secure report to AbuseIP and reject it unsing htaccess file (if errortype = e)
 $report = $cgsecure_params->report;
 if ($report) {
-    Cgipcheck::report_hacker($myname, $err.$block, $errtype, $ip, $is_ai);
+    Cgipcheck::report_hacker($myname, $err.$block, $errtype, $ip, $is_ai, $ai_agent);
 }
 
 if (isset($cgsecure_params->iphtaccess) && $cgsecure_params->iphtaccess != 'task') {
@@ -208,6 +221,23 @@ function getLatest_ips(String $ip): Bool
         $latest_ips[] = $line;
     }
     if (in_array($ip, $latest_ips)) {
+        return true;
+    }
+    return false;
+}
+function getLatest_ais(String $user_agent): Bool
+{
+    $latest_ais = [];
+    // read latest_ips file
+    $file = JPATH_ROOT . '/media/com_cgsecure/backup/latest_ais.txt';
+    if (!is_file($file)) { // file does not exist
+        return false;
+    }
+    $readBuffer = file($file, FILE_IGNORE_NEW_LINES);
+    foreach ($readBuffer as $id => $line) {
+        $latest_ais[] = $line;
+    }
+    if (in_array($user_agent, $latest_ais)) {
         return true;
     }
     return false;

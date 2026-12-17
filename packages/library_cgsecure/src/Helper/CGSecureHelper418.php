@@ -19,8 +19,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Utilities\IpHelper;
 
-// Copy of CGSecureHelper to make sure is will be used by installation process
-class CGSecureHelper414
+class CGSecureHelper
 {
     protected static Bool $blockipv6;
     public const CGPATH = '/media/com_cgsecure';
@@ -88,7 +87,7 @@ class CGSecureHelper414
         }
         return false;
     }
-    // check brute force
+    //
     public static function deleteLatest_ips(String $ip): Bool
     {
         $latest_ips = [];
@@ -113,11 +112,36 @@ class CGSecureHelper414
             $out .= $val.PHP_EOL;
         }
         // not in file yet : store it
-        if (is_readable($file)) {
-            // Write the htaccess using the Frameworks File Class
-            File::write($file, $out);
-        }
+        // Write the htaccess using the Frameworks File Class
+        File::write($file, $out);
         return true;
+    }
+    // check brute force : latest rejected ai bots
+    public static function getLatest_ais(String $agent): Bool
+    {
+        $latest_ais = [];
+        // read latest_ips file
+        $file = JPATH_ROOT . '/media/com_cgsecure/backup/latest_ais.txt';
+        if (is_file($file)) {
+            $readBuffer = file($file, FILE_IGNORE_NEW_LINES);
+            foreach ($readBuffer as $id => $line) {
+                $latest_ais[] = $line;
+            }
+        }
+        if (in_array($agent, $latest_ais)) {
+            return true;
+        }
+        $latest_ais[] = $agent;
+        if (count($latest_ais) > 5) {
+            array_shift($latest_ais);
+        }
+        $out = '';
+        foreach ($latest_ais as $val) {
+            $out .= $val.PHP_EOL;
+        }
+        // Write the htaccess using the Frameworks File Class
+        File::write($file, $out);
+        return false;
     }
     // Check IP in whitelist or local
     public static function whiteList($ip = null): Bool
