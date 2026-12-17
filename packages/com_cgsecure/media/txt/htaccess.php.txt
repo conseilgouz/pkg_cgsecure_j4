@@ -133,6 +133,7 @@ $errtype = "e"; // supposed blocking error
 // init error message
 $err = "Wrong message";
 $block = "";
+$is_ai = false;
 if (isset($_SERVER['REDIRECT_STATUS'])) {
     $tmp .= '<h3>';
     $line = substr($req, 0, 300);
@@ -143,6 +144,9 @@ if (isset($_SERVER['REDIRECT_STATUS'])) {
         }
         if ($key == "e") {
             $err = (int)$value.' : '.Text::_('CGSECURE_MSG_'.(int)$value).'=>'.$line.$compl;
+            if ($value == 88) {
+                $is_ai = true;
+            }
         }
         if ($key == "t") {
             $errtype = substr($value, 0, 1);
@@ -169,7 +173,7 @@ if (($cgsecure_params->logging_ht == 1) || (($cgsecure_params->logging_ht == 2) 
 // CG Secure report to AbuseIP and reject it unsing htaccess file (if errortype = e)
 $report = $cgsecure_params->report;
 if ($report) {
-    Cgipcheck::report_hacker($myname, $err.$block, $errtype, $ip);
+    Cgipcheck::report_hacker($myname, $err.$block, $errtype, $ip, $is_ai);
 }
 
 if (isset($cgsecure_params->iphtaccess) && $cgsecure_params->iphtaccess != 'task') {

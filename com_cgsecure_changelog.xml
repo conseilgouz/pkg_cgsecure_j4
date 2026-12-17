@@ -2,6 +2,17 @@
     <changelog>
 		<element>com_cgsecure</element>
 		<type>package</type>
+		<version>4.1.7</version>
+        <note>
+            <item>Update : 17/12/2026</item>
+        </note>
+        <addition>
+            <item>Block IA : new parameter : report or not ips to abuseipdb</item>
+        </addition>
+	</changelog>
+    <changelog>
+		<element>com_cgsecure</element>
+		<type>package</type>
 		<version>4.1.6</version>
         <note>
             <item>Update : 30/11/2026</item>

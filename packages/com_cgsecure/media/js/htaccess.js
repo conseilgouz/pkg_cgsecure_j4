@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function(){
     blockipv61 = document.querySelector('input[id="jform_blockipv61"]');
     blockai0 = document.querySelector('input[id="jform_blockai0"]');
     blockai1 = document.querySelector('input[id="jform_blockai1"]');
+    blockai2 = document.querySelector('input[id="jform_blockai2"]');
     blockhotlink0 = document.querySelector('input[id="jform_blockhotlink0"]');
     blockhotlink1 = document.querySelector('input[id="jform_blockhotlink1"]');
     matomo0 = document.querySelector('input[id="jform_matomo0"]');
@@ -69,7 +70,11 @@ document.addEventListener('DOMContentLoaded', function(){
             security = document.querySelector('input[id="jform_security"]');
             htaccess(3,security.value);
         })
-        blockai1.addEventListener(type,function(){ // add  AI Bots
+        blockai1.addEventListener(type,function(){ // add  AI Bots : no report
+            security = document.querySelector('input[id="jform_security"]');
+            htaccess(4,security.value);
+        })
+        blockai2.addEventListener(type,function(){ // add  AI Bots : report
             security = document.querySelector('input[id="jform_security"]');
             htaccess(4,security.value);
         })

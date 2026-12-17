@@ -335,7 +335,7 @@ class Cgipcheck
         return true; // everything is OK
     }
     // Report hacking blocked by htaccess
-    public static function report_hacker($plugin, $message, $errtype, $ip)
+    public static function report_hacker($plugin, $message, $errtype, $ip,$is_ai = false)
     {
         if (!self::$params) {
             self::$params = CGSecureHelper::getParams();
@@ -353,7 +353,9 @@ class Cgipcheck
         }
         if ($errtype == "e") { // report only errors to abuseipdb
             try {
-                self::report($plugin.' : '.$message, $ip); // report hacker
+                if (!$is_ai || ($is_ai && self::$params->blockai == 2)) {
+                    self::report($plugin.' : '.$message, $ip); // report hacker
+                }
             } catch (\RuntimeException $e) {
                 $err = $plugin.' : Exception Report : '.$e->getMessage();
                 if (self::$logging) {
