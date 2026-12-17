@@ -19,7 +19,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Utilities\IpHelper;
 
-class CGSecureHelper
+class CGSecureHelper418
 {
     protected static Bool $blockipv6;
     public const CGPATH = '/media/com_cgsecure';
