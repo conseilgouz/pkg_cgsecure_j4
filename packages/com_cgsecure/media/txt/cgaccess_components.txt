@@ -1,0 +1,15 @@
+#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+# an idea from AESecure. CG Secure blocks and reports hacking attempts
+#
+# only accept index.php 
+#
+ErrorDocument 403 /cgsecure/htaccess.php?e=40303&t=e&sec=??security??
+
+Order deny,allow
+Deny from all
+
+<Files "index.php">
+    Allow from all
+    Satisfy Any
+</Files>
+#------------------------CG SECURE HTACCESS END--------------------

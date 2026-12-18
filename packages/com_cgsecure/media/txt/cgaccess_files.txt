@@ -1,0 +1,11 @@
+#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+# an idea from AESecure. CG Secure blocks and reports hacking attempts
+#
+# files : don't accept any direct call
+#
+ErrorDocument 403 /cgsecure/htaccess.php?e=40304&t=e&sec=??security??
+
+Order deny,allow
+Deny from all
+
+#------------------------CG SECURE HTACCESS END--------------------

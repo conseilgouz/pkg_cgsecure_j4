@@ -3,7 +3,8 @@
 #
 # Block standard Joomla files that are always installed by default
 #Deny access to all CGI, Perl, PHP and Python
-ErrorDocument 403 "CG Secure : Access error"
+ErrorDocument 403 /cgsecure/htaccess.php?e=40399&t=e&sec=??security??
+
 <FilesMatch "\.(cgi|php|pl|py|jsp|sh)$">
 Deny from all
 </FilesMatch>

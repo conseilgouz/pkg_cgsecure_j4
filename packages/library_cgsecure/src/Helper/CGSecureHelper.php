@@ -128,10 +128,10 @@ class CGSecureHelper
                 $latest_ais[] = $line;
             }
         }
-        if (in_array($agent, $latest_ais)) {
+        if (in_array(strtolower(trim($agent, '._-=')), $latest_ais)) {
             return true;
         }
-        $latest_ais[] = $agent;
+        $latest_ais[] = strtolower(trim($agent, '._-='));
         if (count($latest_ais) > 5) {
             array_shift($latest_ais);
         }
@@ -486,6 +486,9 @@ class CGSecureHelper
                     Factory::getApplication()->enqueueMessage('CGSECURE : add HTACCESS in '.$one.' error');
                 }
             }
+            // check if any variable is defined in the file and replace it
+            $out = self::read_cgfile($dest);
+            File::write($dest, $out);
         }
         $dest = JPATH_ROOT.'/administrator/.htaccess';
         $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_admin.txt';

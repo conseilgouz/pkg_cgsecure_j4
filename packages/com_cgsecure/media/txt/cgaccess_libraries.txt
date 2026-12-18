@@ -1,0 +1,16 @@
+#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+# an idea from AESecure. CG Secure blocks and reports hacking attempts
+#
+# libraries : don't accept php/py/jsp/... direct calls
+#
+ErrorDocument 403 /cgsecure/htaccess.php?e=40309&t=e&sec=??security??
+
+<FilesMatch "\.(cgi|php|pl|py|jsp|sh)$">
+Deny from all
+</FilesMatch>
+
+# secure directory by disabling script execution
+AddHandler cgi-script .php .pl .py .jsp .asp .sh .cgi
+Options -ExecCGI
+
+#------------------------CG SECURE HTACCESS END--------------------

@@ -724,6 +724,8 @@ class JsonView extends AbstractView
         if (!copy($source, $dest)) {
             return 'err : ' . Text::_('CGSECURE_PROTECTDIRS_ERROR');
         }
+        $out = self::read_cgfile($dest);
+        File::write($dest, $out);
         return 'ok';
     }
     private function removeHTAccessFromFolder($folder)

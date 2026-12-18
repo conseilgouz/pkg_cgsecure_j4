@@ -237,7 +237,7 @@ function getLatest_ais(String $user_agent): Bool
     foreach ($readBuffer as $id => $line) {
         $latest_ais[] = $line;
     }
-    if (in_array($user_agent, $latest_ais)) {
+    if (in_array(strtolower(trim($user_agent, '.-=')), $latest_ais)) {
         return true;
     }
     return false;

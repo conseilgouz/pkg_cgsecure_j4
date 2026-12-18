@@ -1,8 +1,10 @@
-#------------------------CG SECURE HTACCESS BEGIN-4.1.2---------------
+#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
 # an idea from AESecure. CG Secure blocks and reports hacking attempts
 #
 # Block standard Joomla files that are always installed by default
-ErrorDocument 403 "CG Secure : Access plugins folder error"
+# plugins : block all extensions
+#
+ErrorDocument 403 /cgsecure/htaccess.php?e=40312&t=e&sec=??security??
 <IfModule mod_rewrite.c>
 RewriteEngine On
 # bloquer toutes les extensions

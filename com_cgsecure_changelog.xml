@@ -2,6 +2,20 @@
     <changelog>
 		<element>com_cgsecure</element>
 		<type>package</type>
+		<version>4.2.0</version>
+        <note>
+            <item>Update : 18/12/2026</item>
+        </note>
+        <fix>
+            <item>Block IA : remove special characters in IA agent names</item>
+        </fix>
+        <change>
+            <item>Block Joomla Folder : new error messages</item>
+        </change>
+	</changelog>
+    <changelog>
+		<element>com_cgsecure</element>
+		<type>package</type>
 		<version>4.1.9</version>
         <note>
             <item>Update : 17/12/2026</item>
