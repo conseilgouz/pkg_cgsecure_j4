@@ -691,15 +691,28 @@ class JsonView extends AbstractView
     private function addHTAccessInFolder(String $folder)
     {
         $dest = JPATH_ROOT.'/'.$folder.'/.htaccess';
-        $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$folder.'.txt';
-        if (!is_file($source)) {
-            $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_nophp.txt';
-        }
         if (is_file($dest)) {
             File::delete($dest);
         }
-        if (!copy($source, $dest)) {
-            return 'err : ' . Text::_('CGSECURE_PROTECTDIRS_ERROR');
+        // check in parameters if a custom version is available
+        $out = "";
+        foreach ($this->config->folderspecif as $onefolder) {
+            if ($onefolder->folder == $folder) {
+                $out = $onefolder->folderspeciftxt;
+                File::write($dest, $out);
+            }
+        }
+        if (!$out) {// no custom version, take default
+            $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$folder.'.txt';
+            if (!is_file($source)) {
+                $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_nophp.txt';
+            }
+            if (is_file($dest)) {
+                File::delete($dest);
+            }
+            if (!copy($source, $dest)) {
+                return 'err : ' . Text::_('CGSECURE_PROTECTDIRS_ERROR');
+            }
         }
         $out = self::read_cgfile($dest);
         File::write($dest, $out);
