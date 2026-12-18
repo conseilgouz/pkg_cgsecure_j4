@@ -4,6 +4,9 @@
 # Block standard Joomla files that are always installed by default
 # plugins : block all extensions
 #
+# ErrorDocument line : don't touch it, it contains security information
+# Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
+#
 ErrorDocument 403 /cgsecure/htaccess.php?e=40312&t=e&sec=??security??
 <IfModule mod_rewrite.c>
 RewriteEngine On

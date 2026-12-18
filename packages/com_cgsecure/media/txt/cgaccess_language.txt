@@ -3,14 +3,14 @@
 #
 # language : don't accept php/py/jsp/... calls
 #
+# ErrorDocument line : don't touch it, it contains security information
+# Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
+#
 ErrorDocument 403 /cgsecure/htaccess.php?e=40307&t=e&sec=??security??
-
 <FilesMatch "\.(cgi|php|pl|py|jsp|sh)$">
 Deny from all
 </FilesMatch>
-
 # secure directory by disabling script execution
 AddHandler cgi-script .php .pl .py .jsp .asp .sh .cgi
 Options -ExecCGI
-
 #------------------------CG SECURE HTACCESS END--------------------

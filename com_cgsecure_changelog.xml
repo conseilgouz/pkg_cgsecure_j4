@@ -9,6 +9,9 @@
         <fix>
             <item>Block IA : remove special characters in IA agent names</item>
         </fix>
+        <addition>
+            <item>Joomla folders specific : customize htaccess per folder</item>
+        </addition>
         <change>
             <item>Block Joomla Folder : new error messages</item>
         </change>

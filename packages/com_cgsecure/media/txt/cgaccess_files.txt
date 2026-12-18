@@ -3,9 +3,10 @@
 #
 # files : don't accept any direct call
 #
+# ErrorDocument line : don't touch it, it contains security information
+# Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
+#
 ErrorDocument 403 /cgsecure/htaccess.php?e=40304&t=e&sec=??security??
-
 Order deny,allow
 Deny from all
-
 #------------------------CG SECURE HTACCESS END--------------------

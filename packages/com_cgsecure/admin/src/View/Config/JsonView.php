@@ -87,14 +87,17 @@ class JsonView extends AbstractView
             $this->config->security = $this->security;
             $table->updateSecureParams(json_encode($this->config));
         }
-        if ($type == 'robots') {
+        if ($type == 'specif') {
+            $folder = $input->get('folder');
+            $msg = self::getFolderSpecif($folder);
+            $table->updateSecureParams(json_encode($this->config));
+        } elseif ($type == 'robots') {
             if ($access == 0) { // delete CG Secure lines from robots.txt file and delete cg_robots dir
                 $msg = $this->delRobots();
             } elseif ($access == 1) {// add CG Secure lines to robots.txt and create cg_robots dir
                 $msg = $this->addRobots();
             }
             $this->config->blockbad = $access;
-            $table->updateSecureParams(json_encode($this->config));
         } elseif ($type == 'htaccess') {
             $this->config  = $this->getParams();
             if ($access == 0) { // delete CG Secure lines from htaccess file
@@ -107,7 +110,6 @@ class JsonView extends AbstractView
                 $this->config->blockhotlink = 0;
                 // remove cg secure infos from .htaccess in images, media, files, administrator directories
                 $this->unprotectdirs();
-
             } elseif ($access == 1) {// add CG Secure lines to htaccess file
                 $msg = $this->addHTAccess();
                 $this->config->htaccess = 1;
@@ -239,26 +241,6 @@ class JsonView extends AbstractView
             return 'err : '.Text::_('CGSECURE_DEL_IP_HTACCESS_ERROR');
         }
     }
-    private function create_ips($list, $v6 = false)
-    {
-        $this->config  = $this->getParams();
-        $ret = "#------------------------CG SECURE IP LIST BEGIN---------------------". PHP_EOL;
-        $ret .= "#Type serveur : ".$_SERVER['SERVER_SOFTWARE']. PHP_EOL;
-        $ret .= "<IfModule mod_authz_core.c>".PHP_EOL;
-        $ret .= "<RequireAll>". PHP_EOL;
-        $ret .= "Require all granted". PHP_EOL;
-        foreach ($list as $key => $ip) {
-            if ((strpos($ip, ':') !== false) && !$v6) {// IPV6 : ignore it : bug in OVH/APACH
-                continue;
-            }
-            $ret .= "require not ip ".$ip.PHP_EOL;
-        }
-        $ret .= "</RequireAll>". PHP_EOL;
-        $ret .= "</IfModule>".PHP_EOL;
-        $ret .= '#------------------------CG SECURE IP LIST END--------------------'. PHP_EOL;
-        return $ret;
-    }
-
     // delete CG Secure information in .htaccess file
     private function deleteIPSHTAccess()
     {
@@ -515,17 +497,12 @@ class JsonView extends AbstractView
 
     }
     // read current .htaccess file and remove CG lines
-    private function read_current($afile)
+    private function read_current(String $afile)
     {
         return CGSecureHelper::empty_current($afile);
     }
-    // get current ips from .htaccess file
-    private function get_current_ips(String $afile): String
-    {
-        return CGSecureHelper::get_current_ips($afile);
-    }
     // read current .htaccess file and remove IP lines
-    private function read_current_noip($afile)
+    private function read_current_noip(String $afile)
     {
         $readBuffer = file($afile, FILE_IGNORE_NEW_LINES);
         $outBuffer = '';
@@ -551,7 +528,7 @@ class JsonView extends AbstractView
         return $outBuffer;
     }
     // read current .htaccess file and remove AI lines
-    private function read_current_noai($afile)
+    private function read_current_noai(String $afile)
     {
         $readBuffer = file($afile, FILE_IGNORE_NEW_LINES);
         $outBuffer = '';
@@ -577,7 +554,7 @@ class JsonView extends AbstractView
         return $outBuffer;
     }
     // read current .htaccess file and remove hotlink lines
-    private function read_current_nohotlink($afile)
+    private function read_current_nohotlink(String $afile)
     {
         $readBuffer = file($afile, FILE_IGNORE_NEW_LINES);
         $outBuffer = '';
@@ -603,7 +580,7 @@ class JsonView extends AbstractView
         return $outBuffer;
     }
     // read current .htaccess file and remove matomo lines
-    private function read_current_nomatomo($afile)
+    private function read_current_nomatomo(String $afile)
     {
         $readBuffer = file($afile, FILE_IGNORE_NEW_LINES);
         $outBuffer = '';
@@ -630,7 +607,7 @@ class JsonView extends AbstractView
         }
         return $outBuffer;
     }
-    private function read_cgfile($afile)
+    private function read_cgfile(String $afile)
     {
 
         $outBuffer = CGSecureHelper::read_cgfile($afile);
@@ -653,7 +630,7 @@ class JsonView extends AbstractView
 
     }
     // read current .htaccess file and remove CG lines
-    private function replace_matomo($htaccess, $matomo, $hash)
+    private function replace_matomo(String $htaccess, String $matomo, String $hash)
     {
         $readBuffer = file($htaccess, FILE_IGNORE_NEW_LINES);
         $outBuffer = '';
@@ -683,7 +660,7 @@ class JsonView extends AbstractView
         }
         return $outBuffer;
     }
-    private function merge_matomo($buffer, $matomo)
+    private function merge_matomo(String $buffer, String $matomo)
     {
         $readBuffer = file($matomo, FILE_IGNORE_NEW_LINES);
         if (!$readBuffer) {// `file` couldn't read the htaccess we can't do anything at this point
@@ -711,7 +688,7 @@ class JsonView extends AbstractView
         }
         return $buffer;
     }
-    private function addHTAccessInFolder($folder)
+    private function addHTAccessInFolder(String $folder)
     {
         $dest = JPATH_ROOT.'/'.$folder.'/.htaccess';
         $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$folder.'.txt';
@@ -728,13 +705,32 @@ class JsonView extends AbstractView
         File::write($dest, $out);
         return 'ok';
     }
-    private function removeHTAccessFromFolder($folder)
+    private function removeHTAccessFromFolder(String $folder)
     {
         $dest = JPATH_ROOT.'/'.$folder.'/.htaccess';
         if (is_file($dest)) {
             File::delete($dest);
         }
         return 'ok';
+    }
+    private function getFolderSpecif(String $folder)
+    {
+        foreach ($this->config->folderspecif as $one) {
+            if ($one->folder == $folder) {
+                return $one->folderspeciftxt;
+            }
+        }
+        // not found in db => get default htaccess file
+        $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$folder.'.txt';
+        if (!is_file($source)) {
+            $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_nophp.txt';
+        }
+        $readBuffer = file($source, FILE_IGNORE_NEW_LINES);
+        $outBuffer = "";
+        foreach ($readBuffer as $line) {
+            $outBuffer .= $line . PHP_EOL;
+        }
+        return $outBuffer;
     }
 
 }

@@ -2,6 +2,11 @@
 # an idea from AESecure. CG Secure blocks and reports hacking attempts
 #
 # Block standard Joomla files that are always installed by default
+# modules : block direct access to most file types
+# 
+#ErrorDocument line : don't touch it, it contains security information
+# Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
+#
 ErrorDocument 403 ErrorDocument 403 /cgsecure/htaccess.php?e=40311&t=e&sec=??security??
 <IfModule mod_rewrite.c>
 RewriteEngine On

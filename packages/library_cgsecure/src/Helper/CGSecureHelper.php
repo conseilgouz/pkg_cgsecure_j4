@@ -471,19 +471,28 @@ class CGSecureHelper
             if (array_search($one, $config->folders) === false) { // in folders list ?
                 continue; // no : ignore it
             }
-            $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$one.'.txt';
-            if (!is_file($source)) {
-                $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_nophp.txt';
-            }
             $dest = JPATH_ROOT.'/'.$one.'/.htaccess';
             if (is_file($dest)) {
                 File::delete($dest);
             }
-            if (!copy($source, $dest)) {
-                if ($json) {
-                    return 'err : ' . Text::_('CGSECURE_PROTECTDIRS_ERROR');
-                } else {
-                    Factory::getApplication()->enqueueMessage('CGSECURE : add HTACCESS in '.$one.' error');
+            $out = "";
+            foreach ($config->folderspecif as $onefolder) {
+                if ($onefolder->folder == $one) {
+                    $out = $onefolder->folderspeciftxt;
+                    File::write($dest, $out);
+                }
+            }
+            if (!$out) {// not found in parameters : use default file
+                $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_'.$one.'.txt';
+                if (!is_file($source)) {
+                    $source = JPATH_ROOT.self::CGPATH .'/txt/cgaccess_nophp.txt';
+                }
+                if (!copy($source, $dest)) {
+                    if ($json) {
+                        return 'err : ' . Text::_('CGSECURE_PROTECTDIRS_ERROR');
+                    } else {
+                        Factory::getApplication()->enqueueMessage('CGSECURE : add HTACCESS in '.$one.' error');
+                    }
                 }
             }
             // check if any variable is defined in the file and replace it

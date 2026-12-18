@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+	<config>         
+		<inlinehelp button="show"/>     
+	</config>
+     <fieldset name="section">
+		<field name="folder" type="list" label="CGSECURE_JOOMLA_FOLDER" description="CGSECURE_JOOMLA_FOLDER_DESC" required="true" onchange="loadfilters(this)">
+            <option value="">CGSECURE_JOOMLA_SELECTFOLDER</option>
+            <option value="api">api</option>
+            <option value="cli" >cli</option>
+            <option value="components">components</option>
+            <option value="files">files</option>
+            <option value="images">images</option>
+            <option value="includes">includes</option>
+            <option value="language">language</option>
+            <option value="layouts">layouts</option>
+            <option value="libraries">libraries</option>
+            <option value="media">media</option>
+            <option value="modules">modules</option>
+            <option value="plugins">plugins</option>
+            <option value="templates">templates</option>
+		</field>
+		<field name="folderspeciftxt" type="textarea" label="" cols="400" rows="6" filter="raw" 
+				default="">
+		</field>
+</fieldset>
+</form>

@@ -161,5 +161,9 @@
             <option value="plugins" checked="1">plugins</option>
             <option value="templates" checked="1">templates</option>
         </field>
+		<field name="notefolderspecific" type="note" label="CGSECURE_FOLDERSPECIFIC_NOTE" description="CGSECURE_FOLDERSPECIFIC_NOTE_DESC" />
+		<field showon="htaccess:1"  name="folderspecif" label="" type="subform" multiple ="true" 
+			formsource="/administrator/components/com_cgsecure/forms/speciffolder.xml"  />
+        
 	</fieldset>
 </form>
