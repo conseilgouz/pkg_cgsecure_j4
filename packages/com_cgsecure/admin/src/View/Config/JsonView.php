@@ -9,7 +9,6 @@
 namespace ConseilGouz\Component\CGSecure\Administrator\View\Config;
 
 defined('_JEXEC') or die('Restricted access');
-use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\AbstractView;
@@ -150,7 +149,7 @@ class JsonView extends AbstractView
             } elseif ($access == 11) { // add matomo bad referers list
                 $msg = $this->addMatomoHTAccess();
                 $this->config->matomo = 1;
-            } elseif ($access >= 20) { // add/delete htaccess in folders
+            } elseif ($access >= 20 && $access < 80) { // add/delete htaccess in folders
                 $folderslist = [20 => 'api', 21 => "api",22 => 'cli',23 => 'cli',24 => 'components',25 => 'components',
                                 26 => 'files',27 => 'files',28 => 'images',29 => 'images',30 => 'include',31 => 'includes',
                                 32 => 'language',33 => 'language',34 => 'layouts',35 => 'layouts',36 => 'libraries',37 => 'libraries',
@@ -179,8 +178,10 @@ class JsonView extends AbstractView
                     }
                 }
                 $this->config->folders = $folders;
+            } elseif ($access == 80) { // specif text
+                $this->updateFolderSpecif();
+                $msg = 'ok';
             }
-            $table->updateSecureParams(json_encode($this->config));
         }
         File::delete($wait);
         $arr = [];
@@ -698,7 +699,7 @@ class JsonView extends AbstractView
         $out = "";
         foreach ($this->config->folderspecif as $onefolder) {
             if ($onefolder->folder == $folder) {
-                $out = $onefolder->folderspeciftxt;
+                $out = $onefolder->foldertxt;
                 File::write($dest, $out);
             }
         }
@@ -745,5 +746,16 @@ class JsonView extends AbstractView
         }
         return $outBuffer;
     }
+    private function updateFolderSpecif()
+    {
+        $model = $this->getModel();
+        $form = $model->getForm();
+        $data = $form->getData();
+        $app = Factory::getApplication();
+        $input = $app->getInput()->getVar('jform', [], 'post', 'array');
+        $specifs = $input['folderspecif'];
+        $config = $this->getParams();
+        $oldspecifs = $config->folderspecif;
 
+    }
 }

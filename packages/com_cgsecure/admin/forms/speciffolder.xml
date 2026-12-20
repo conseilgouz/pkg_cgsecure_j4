@@ -20,7 +20,8 @@
             <option value="plugins">plugins</option>
             <option value="templates">templates</option>
 		</field>
-		<field name="folderspeciftxt" type="textarea" label="" cols="400" rows="6" filter="raw" 
+		<field name="foldertxt" type="textarea" label="" cols="400" rows="6" filter="raw" 
+                class="foldertxt" 
 				default="">
 		</field>
 </fieldset>

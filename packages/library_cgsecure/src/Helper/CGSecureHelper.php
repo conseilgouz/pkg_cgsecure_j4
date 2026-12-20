@@ -478,7 +478,7 @@ class CGSecureHelper
             $out = "";
             foreach ($config->folderspecif as $onefolder) {
                 if ($onefolder->folder == $one) {
-                    $out = $onefolder->folderspeciftxt;
+                    $out = $onefolder->foldertxt;
                     File::write($dest, $out);
                 }
             }

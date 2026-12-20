@@ -5,7 +5,10 @@
 * license    		: https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL
 *
 */
-
+function changetxt(element) {
+   security = document.querySelector('input[id="jform_security"]').value;
+   htaccess(80,security); // update display.
+}
 function loadfilters(element) {
     document.body.appendChild(document.createElement('joomla-core-loader'));
     if (element.selectedIndex < 0) {
@@ -22,14 +25,10 @@ function loadfilters(element) {
                 alert(result.message);
                 return false;
             }
-            textbox = document.getElementById(element.id+'speciftxt');
+            textbox = document.getElementById(element.id+'txt');
             textbox.innerHTML = result.data.retour; // empty listbox
             
         }
     })
 }
-function changefilters(element) {
-    val = element.value;
-    list = document.querySelector('#jform_request_id');
-    loadfilters(list);
-}
+
