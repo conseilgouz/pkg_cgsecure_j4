@@ -19,7 +19,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Utilities\IpHelper;
 
-class CGSecureHelper420
+class CGSecureHelper421
 {
     protected static Bool $blockipv6;
     public const CGPATH = '/media/com_cgsecure';
@@ -175,7 +175,59 @@ class CGSecureHelper420
         return $list;
     }
     // Get HTAccess Rejected IPs list
-    public static function get_reject_onerror_list(): array
+    // if consecutive ips started with 2 same numbers, point separated, consider them as a family
+    public static function get_reject_family_list()
+    {
+        $list = self::get_reject_onerror_list('id DESC');
+        $last = "";
+        $new = [];
+        $families = [];
+        foreach ($list as $one) {
+            if (!$last) {
+                $last = $one;
+                continue;
+            }
+            $spllast = explode('.', $last);
+            $splone = explode('.', $one);
+            if (in_array($splone[0].'.'.$splone[1], $families)) {
+                continue;
+            }
+            if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])) {
+                // same ip family
+                $families[] = $splone[0].'.'.$splone[1];
+                continue;
+            }
+            $new[] = $last;
+            $last = $one;
+        }
+        $new[] = $last; // last element
+        $arr = array_merge($new, $families);
+        asort($arr, SORT_NATURAL);
+        $fam = "";
+        $final = [];
+        foreach ($arr as $key => $one) {
+            $splone = explode('.', $one);
+            if (count($splone) == 2) {// family
+                $fam = $one;
+                $final[] = $one;
+                continue;
+            }
+            if (!$fam) {
+                $final[] = $one;
+                continue;
+            }
+            $splfam = explode('.', $fam);
+            if (($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1])) {
+                continue;
+            }
+            $fam = "";
+            $final[] = $one;
+        }
+        return $final;
+    }
+
+    // Get HTAccess Rejected IPs list
+    public static function get_reject_onerror_list(String $order = 'ip ASC'): array
     {
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $where = " errtype LIKE 'e'";
@@ -183,7 +235,7 @@ class CGSecureHelper420
         $query->select($db->quoteName('ip'))
                 ->from($db->quoteName('#__cg_rejected_ip'))
                 ->where($where)
-                ->order('ip ASC');
+                ->order($order);
         $db->setQuery($query);
         try {
             $list = $db->loadColumn();

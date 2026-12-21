@@ -93,7 +93,7 @@ class Cgipcheck
         self::$latest_rejected = self::get_rejected();
         self::$logging = self::$params->logging == 1;
         self::$report = self::$params->report == 1;
-        self::$blockip  = self::$params->blockip == 1;
+        self::$blockip  = self::$params->blockip > 0;
         self::$blockipv6  = self::$params->blockipv6 == 1;
         if (self::$logging) {
             Log::addLogger(array('text_file' => 'cgipcheck.trace.log.php'), Log::DEBUG, array(self::$caller));
@@ -403,8 +403,13 @@ class Cgipcheck
             || !isset(self::$params->iphtaccess)) { // iphataccess not found : assume task
             return ;
         }
-        $hackers = self::get_reject_onerror_list(); // hackers with blocking errors
-        self::store_htaccess($hackers);
+        if (self::$params->blockip == 1) {
+            $hackers = CGSecureHelper::get_reject_onerror_list(); // hackers with blocking errors
+            self::store_htaccess($hackers);
+        } elseif (self::$params->blockip == 1) {// IPS family
+            $hackers = CGSecureHelper::get_reject_family_list(); // hackers with blocking errors
+            self::store_htaccess($hackers);
+        }
     }
     // store hacker's IP in database
     private static function reject_hacker($plugin, $message, $errtype, $ip)
@@ -555,15 +560,19 @@ class Cgipcheck
         } catch (\RuntimeException $e) {
             return false;
         }
-        self::$blockip  = self::$params->blockip == 1;
+        self::$blockip  = self::$params->blockip > 0;
         if ((isset(self::$params->iphtaccess) && (self::$params->iphtaccess != 'direct'))
             || !isset(self::$params->iphtaccess)) { // iphataccess not found : assume task
             return true;
         }
         if ((self::$blockip == 1) && ($errtype == "e")) { // new hacker
-            $hackers = self::get_reject_onerror_list(); //get hackers list
+            $hackers = CGSecureHelper::get_reject_onerror_list(); //get hackers list
+            self::store_htaccess($hackers); // block them
+        } elseif ((self::$blockip == 2) && ($errtype == "e")) { // new hacker
+            $hackers = self::get_reject_family_list(); //get hackers list
             self::store_htaccess($hackers); // block them
         }
+
         return true;
     }
     // mode dégradé : on cherche la pays par IPLocate
@@ -590,12 +599,6 @@ class Cgipcheck
         return $list;
     }
 
-    // Get HTAccess Rejected IPs list
-    private static function get_reject_onerror_list(): array
-    {
-        $list = CGSecureHelper::get_reject_onerror_list();
-        return $list;
-    }
     private static function store_htaccess($list)
     {
         $wait = self::getServerConfigFilePath('.inprogress'); // create a temp. file to block other requests

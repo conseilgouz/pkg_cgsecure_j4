@@ -12,6 +12,7 @@
         </fix>
         <addition>
             <item>Joomla folders specific : customize htaccess per folder</item>
+            <item>Block IP : block IPs Fmailies</item>
         </addition>
         <change>
             <item>Block Joomla Folder : new error messages</item>

@@ -131,6 +131,11 @@ class JsonView extends AbstractView
                 $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
                 $msg = $this->addIPSHTAccess($blockipv6);
                 $this->config->blockip = 1;
+            } elseif ($access == 52) { // add hackers family IP
+                $this->config  = $this->getParams();
+                $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
+                $msg = $this->addFamilyIPSHTAccess($blockipv6);
+                $this->config->blockip = 2;
             } elseif ($access == 6) { // delete hackers IP V6
                 $msg = $this->addIPSV6HTAccess(false);
                 $this->config->blockipv6 = 0;
@@ -220,11 +225,29 @@ class JsonView extends AbstractView
         $ips = CGSecureHelper::get_reject_onerror_list();
         $rejips = CGSecureHelper::create_ips($ips, $v6);
         if (CGSecureHelper::merge_file($this->getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS), $current, $cgFile, $rejips)) {
-            return Text::_('CGSECURE_DEL_IP_HTACCESS');
+            return Text::_('CGSECURE_ADD_IP_HTACCESS');
         } else {
-            return 'err : '.Text::_('CGSECURE_DEL_IP_HTACCESS_ERROR');
+            return 'err : '.Text::_('CGSECURE_ADD_IP_HTACCESS_ERROR');
         }
     }
+    // add CG Secure information in .htaccess file
+    private function addFamilyIPSHTAccess($v6 = false)
+    {
+        $serverConfigFile = $this->getServerConfigFile(self::SERVER_CONFIG_FILE_HTACCESS);
+        if (!$serverConfigFile) { // no .htaccess file
+            return Text::_('CGSECURE_NO_HTACCESS');
+        }
+        $current = $this->read_current_noip($this->getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS));
+        $cgFile = '';
+        $ips = CGSecureHelper::get_reject_family_list();
+        $rejips = CGSecureHelper::create_ips($ips, $v6);
+        if (CGSecureHelper::merge_file($this->getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS), $current, $cgFile, $rejips)) {
+            return Text::_('CGSECURE_ADD_IP_HTACCESS');
+        } else {
+            return 'err : '.Text::_('CGSECURE_ADD_IP_HTACCESS_ERROR');
+        }
+    }
+
     // add IP V6 information in .htaccess file
     private function addIPSV6HTAccess($v6 = true)
     {
@@ -237,9 +260,9 @@ class JsonView extends AbstractView
         $ips = CGSecureHelper::get_reject_onerror_list();
         $rejips = CGSecureHelper::create_ips($ips, $v6);
         if (CGSecureHelper::merge_file($this->getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS), $current, $cgFile, $rejips)) {
-            return Text::_('CGSECURE_DEL_IP_HTACCESS');
+            return Text::_('CGSECURE_ADD_IP_HTACCESS');
         } else {
-            return 'err : '.Text::_('CGSECURE_DEL_IP_HTACCESS_ERROR');
+            return 'err : '.Text::_('CGSECURE_ADD_IP_HTACCESS_ERROR');
         }
     }
     // delete CG Secure information in .htaccess file

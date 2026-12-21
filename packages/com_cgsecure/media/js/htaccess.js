@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function(){
     htaccess1 = document.querySelector('input[id="jform_htaccess1"]');
     blockip0 = document.querySelector('input[id="jform_blockip0"]');
     blockip1 = document.querySelector('input[id="jform_blockip1"]');
+    blockip2 = document.querySelector('input[id="jform_blockip2"]');
     blockipv60 = document.querySelector('input[id="jform_blockipv60"]');
     blockipv61 = document.querySelector('input[id="jform_blockipv61"]');
     blockai0 = document.querySelector('input[id="jform_blockai0"]');
@@ -57,6 +58,10 @@ document.addEventListener('DOMContentLoaded', function(){
         blockip1.addEventListener(type,function(){ // add IPs
             security = document.querySelector('input[id="jform_security"]');
             htaccess(5,security.value);
+        })
+        blockip2.addEventListener(type,function(){ // add IPs
+            security = document.querySelector('input[id="jform_security"]');
+            htaccess(52,security.value);
         })
         blockipv60.addEventListener(type,function(){ // delete IPs V6
             security = document.querySelector('input[id="jform_security"]');

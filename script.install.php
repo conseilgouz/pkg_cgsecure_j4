@@ -37,7 +37,7 @@ class PlgSystemCgsecureInstallerInstallerScript
     private $newlib_version	         = '';
     private $dir           = null;
     private $installerName = 'cgsecureinstaller';
-    private $cgsecure_force_update_version = "4.2.0";
+    private $cgsecure_force_update_version = "4.2.1";
     private $security;
     private $config;
     private $db;
@@ -270,11 +270,11 @@ class PlgSystemCgsecureInstallerInstallerScript
             );
         }
         // make sure we use the latest version
-        if (!class_exists('CGSecureHelper420')) {
-            include_once(JPATH_SITE . '/libraries/cgsecure/src/Helper/CGSecureHelper420.php');
+        if (!class_exists('CGSecureHelper421')) {
+            include_once(JPATH_SITE . '/libraries/cgsecure/src/Helper/CGSecureHelper421.php');
         }
         // Check if HTACCESS file has to be updated
-        $helper = new \ConseilGouz\CGSecure\Helper\CGSecureHelper420();
+        $helper = new \ConseilGouz\CGSecure\Helper\CGSecureHelper421();
         $serverConfigFile = $helper->getServerConfigFile('.htaccess');
         if (!$serverConfigFile) { // no .htaccess file
             return;
