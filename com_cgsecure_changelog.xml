@@ -2,12 +2,13 @@
     <changelog>
 		<element>com_cgsecure</element>
 		<type>package</type>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
         <note>
-            <item>Update : 18/12/2026</item>
+            <item>Update : 20/12/2026</item>
         </note>
         <fix>
             <item>Block IA : remove special characters in IA agent names</item>
+            <item>htaccess warnings : log messages</item>
         </fix>
         <addition>
             <item>Joomla folders specific : customize htaccess per folder</item>
