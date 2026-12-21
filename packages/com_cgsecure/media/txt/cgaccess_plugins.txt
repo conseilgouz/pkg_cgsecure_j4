@@ -7,7 +7,7 @@
 # ErrorDocument line : don't touch it, it contains security information
 # Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
 #
-ErrorDocument 403 /cgsecure/htaccess.php?e=40312&t=e&sec=??security??
+ErrorDocument 403 /cgsecure/htaccess.php?e=40312&t=w&sec=??security??
 <IfModule mod_rewrite.c>
 RewriteEngine On
 # bloquer toutes les extensions

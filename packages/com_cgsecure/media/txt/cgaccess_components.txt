@@ -6,7 +6,7 @@
 # ErrorDocument line : don't touch it, it contains security information
 # Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
 #
-ErrorDocument 403 /cgsecure/htaccess.php?e=40303&t=e&sec=??security??
+ErrorDocument 403 /cgsecure/htaccess.php?e=40303&t=w&sec=??security??
 Order deny,allow
 Deny from all
 <Files "index.php">
