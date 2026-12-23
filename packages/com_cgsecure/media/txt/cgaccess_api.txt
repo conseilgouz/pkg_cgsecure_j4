@@ -1,14 +1,13 @@
-#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+#------------------------CG SECURE HTACCESS BEGIN-4.2.1---------------
 # an idea from AESecure. CG Secure blocks and reports hacking attempts
 #
 # api : only accept index.php 
 #
-# ErrorDocument line : don't touch it, it contains security information
-# Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
-#
-ErrorDocument 403 /cgsecure/htaccess.php?e=40301&t=w&sec=??security??
+ErrorDocument 403 "CG Secure : Access API folder error"
+
 Order deny,allow
 Deny from all
+
 <Files "index.php">
     Allow from all
     Satisfy Any

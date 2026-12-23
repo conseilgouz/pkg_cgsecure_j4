@@ -1,12 +1,12 @@
-#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+#------------------------CG SECURE HTACCESS BEGIN-4.2.1---------------
 # an idea from AESecure. CG Secure blocks and reports hacking attempts
 #
-# files : don't accept any direct call
+# files : don't accept any direct call t
 #
 # ErrorDocument line : don't touch it, it contains security information
 # Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
 #
-ErrorDocument 403 /cgsecure/htaccess.php?e=40304&t=w&sec=??security??
+ErrorDocument 403 "CG Secure : Files access error"
 <FilesMatch "\.(cgi|php|pl|py|jsp|sh)$">
 Deny from all
 </FilesMatch>

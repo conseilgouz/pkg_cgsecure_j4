@@ -1,4 +1,4 @@
-#------------------------CG SECURE HTACCESS BEGIN-4.2.0---------------
+#------------------------CG SECURE HTACCESS BEGIN-4.2.1---------------
 # an idea from AESecure. CG Secure blocks and reports hacking attempts
 #
 # layouts : don't accept php/py/jsp/... calls
@@ -6,7 +6,7 @@
 # ErrorDocument line : don't touch it, it contains security information
 # Ligne ErrorDocument : ne pas toucher, elle contient des informations de sécurité
 #
-ErrorDocument 403 /cgsecure/htaccess.php?e=40308&t=w&sec=??security??
+ErrorDocument 403 "CG Secure : Layouts access error"
 <FilesMatch "\.(cgi|php|pl|py|jsp|sh)$">
 Deny from all
 </FilesMatch>
