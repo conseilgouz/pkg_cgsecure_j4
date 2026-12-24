@@ -41,7 +41,7 @@ if (is_file($ipHelper)) {
 }
 
 $ip = IpHelper::getIp();//  $_SERVER['REMOTE_ADDR'];
-$ip = '218.92.1.270'; // test hackeur chinois
+//$ip = '218.92.1.270'; // test hackeur chinois
 if (getLatest_ips($ip)) {
     http_response_code(403);
     die('403 - Restricted access');
