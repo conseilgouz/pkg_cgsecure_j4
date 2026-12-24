@@ -472,10 +472,14 @@ class CGSecureHelper421
         $config  = self::getParams();
         $v6 = isset($config->blockipv6) && $config->blockipv6 == 1;
         $current = self::empty_current(self::getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS));
-
-        $hackers = self::get_rejected();
-        $rejips = self::create_ips($hackers, $v6);
-
+		$rejips = "";
+		if ($config->blockip == 1) {
+			$hackers = self::get_rejected();
+			$rejips = self::create_ips($hackers, $v6);
+		} elseif ($config->blockip == 2) {// family
+		    $hackers = self::get_reject_family_list();
+			$rejips = self::create_ips($hackers, $v6);
+		}
         if (file_exists(JPATH_ROOT.self::CGPATH .'/txt/custom.txt')) { // custom file exists : use it
             $cgFile = self::read_cgfile(JPATH_ROOT.self::CGPATH .'/txt/custom.txt');
         } else { // no custom file : use cgaccess.txt file

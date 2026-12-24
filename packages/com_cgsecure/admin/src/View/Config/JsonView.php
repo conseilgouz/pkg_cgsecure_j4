@@ -84,12 +84,10 @@ class JsonView extends AbstractView
         $this->config  = $this->getParams();
         if (isset($this->config->security) && !$this->config->security) {
             $this->config->security = $this->security;
-            $table->updateSecureParams(json_encode($this->config));
         }
         if ($type == 'specif') {
             $folder = $input->get('folder');
             $msg = self::getFolderSpecif($folder);
-            $table->updateSecureParams(json_encode($this->config));
         } elseif ($type == 'robots') {
             if ($access == 0) { // delete CG Secure lines from robots.txt file and delete cg_robots dir
                 $msg = $this->delRobots();
@@ -118,24 +116,22 @@ class JsonView extends AbstractView
                 // add .htaccess in images, media, files, administrator directories
                 $this->protectdirs();
             } elseif ($access == 2) { // delete hackers IP
+				$this->config->blockip = 0;
                 $msg = $this->deleteIPSHTAccess();
-                $this->config->blockip = 0;
             } elseif ($access == 3) { // delete AI bots
-                $msg = $this->deleteAIHTAccess();
                 $this->config->blockai = 0;
+				$msg = $this->deleteAIHTAccess();
             } elseif ($access == 4) { // add AI bots
-                $msg = $this->addAIHTAccess();
                 $this->config->blockai = 1;
+                $msg = $this->addAIHTAccess();
             } elseif ($access == 5) { // add hackers IP
-                $this->config  = $this->getParams();
                 $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
+				$this->config->blockip = 1;
                 $msg = $this->addIPSHTAccess($blockipv6);
-                $this->config->blockip = 1;
             } elseif ($access == 52) { // add hackers family IP
-                $this->config  = $this->getParams();
                 $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
+				$this->config->blockip = 2;
                 $msg = $this->addFamilyIPSHTAccess($blockipv6);
-                $this->config->blockip = 2;
             } elseif ($access == 6) { // delete hackers IP V6
                 $msg = $this->addIPSV6HTAccess(false);
                 $this->config->blockipv6 = 0;
@@ -188,6 +184,7 @@ class JsonView extends AbstractView
                 $msg = 'ok';
             }
         }
+		$table->updateSecureParams(json_encode($this->config));
         File::delete($wait);
         $arr = [];
         $arr['retour'] = $msg;

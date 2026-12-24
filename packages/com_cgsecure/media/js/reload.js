@@ -16,6 +16,13 @@ document.addEventListener('DOMContentLoaded', function(){
        }
     }
     reload.addEventListener('click',function(){
+		var appconfig = document.querySelector('.nr-app-config');
+		var cgmodal = document.getElementById('cgsecure_modal');
+		if (cgmodal) {
+			cgmodal.classList.add('show');
+			cgmodal.style.display = 'block';
+			appconfig.style.pointerEvents = "none";
+		}
         security = document.querySelector('input[id="jform_security"]');
 		if (!security || (security.value == '0')) {// security not initialized
 			$security = Math.random();                     // create a random value
