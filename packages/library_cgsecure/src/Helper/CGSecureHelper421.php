@@ -72,6 +72,17 @@ class CGSecureHelper421
         if (in_array($ip, $latest_ips)) {
             return true;
         }
+		$params = self::getParams();
+		if ($params->blockip == 2){// family
+			$splip = explode('.', $ip);
+			if (count($splip) > 2) { 
+				$family = $splip[0].'.'.$splip[1];
+				if (in_array($family,$latest_ips)) {
+					return true; // already rejected family
+				}
+				$ip = $family; // reject family
+			}				
+		}
         $latest_ips[] = $ip;
         if (count($latest_ips) > 20) {
             array_shift($latest_ips);
