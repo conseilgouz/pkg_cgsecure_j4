@@ -80,7 +80,13 @@ class CGSecureHelper
 				if (in_array($family,$latest_ips)) {
 					return true; // already rejected family
 				}
-				$ip = $family; // reject family
+                if (count($latest_ips) > 1) {
+				    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
+				    $spllast = explode('.',$last);
+				    if ($spllast[0].'.'.$spllast[1] == $family) { // same family ?
+    					$ip = $family; // reject it
+	    			}
+                }
 			}				
 		}
         $latest_ips[] = $ip;
@@ -435,7 +441,7 @@ class CGSecureHelper
         }
         return $outBuffer;
     }
-    public static function merge_file($file, $current, $cgFile, $rejips, $specific = '', $ai = '', $hotlink = ''): String|Bool
+    public static function merge_file(String $file, String $current, String $cgFile, String $rejips, $specific = '', $ai = '', $hotlink = ''): String|Bool
     {
         $pathToFile  = $file;
         if (file_exists($pathToFile)) {
@@ -604,7 +610,7 @@ class CGSecureHelper
         }
     }
     // copy htaccess.txt to defined folder as .htaccess
-    private static function recurse_copy($src, $dst)
+    private static function recurse_copy(String $src, String $dst)
     {
         $dir = opendir($src);
         while (false !== ($file = readdir($dir))) {
@@ -707,7 +713,7 @@ class CGSecureHelper
         }
         return false; // nothing to do
     }
-    private static function create_checkfile($folder, $chkfile)
+    private static function create_checkfile(String $folder, String $chkfile)
     {
         $time = time();
         $nexttime = self::check_next_scheduler();
