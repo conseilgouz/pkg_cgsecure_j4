@@ -75,7 +75,7 @@ class CGSecureHelper421
 		$params = self::getParams();
 		if ($params->blockip == 2){// family
 			$splip = explode('.', $ip);
-			if (count($splip) > 2) { 
+			if (count($splip) > 2) { // IP V4
 				$family = $splip[0].'.'.$splip[1];
 				if (in_array($family,$latest_ips)) {
 					return true; // already rejected family
@@ -88,6 +88,21 @@ class CGSecureHelper421
 	    			}
                 }
 			}				
+			$splip = explode(':', $ip); // IP V6
+			if (count($splip) > 4) { 
+				$family = $splip[0].':'.$splip[1].':'. $splip[2].':'.$splip[3];
+				if (in_array($family,$latest_ips)) {
+					return true; // already rejected family
+				}
+                if (count($latest_ips) > 1) {
+				    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
+				    $spllast = explode(':',$last);
+				    if ($spllast[0].':'.$spllast[1].':'.$spllast[2].':'.$spllast[3]  == $family) { // same family ?
+    					$ip = $family; // reject it
+	    			}
+                }
+			}				
+
 		}
         $latest_ips[] = $ip;
         if (count($latest_ips) > 20) {
@@ -206,17 +221,35 @@ class CGSecureHelper421
             }
             $spllast = explode('.', $last);
             $splone = explode('.', $one);
-            if (in_array($splone[0].'.'.$splone[1], $families)) {
-                continue;
-            }
-            if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])) {
+			if (count($splone) > 2) { // IP V4
+				if (in_array($splone[0].'.'.$splone[1], $families)) {
+					continue;
+				} 
+                if (count($spllast) > 1) {
+				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])) {
+                    // same ip family
+    					$families[] = $splone[0].'.'.$splone[1];
+					    continue;
+				    }
+                }
+			}
+            $spllast = explode(':', $last);
+            $splone = explode(':', $one);
+			if (count($splone) > 3){ // IP V6
+				if (in_array($splone[0].':'.$splone[1].':'.$splone[2].':'.$splone[3], $families)) {
+					continue;
+				}
+                if (count($spllast) > 3) {
+				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])&& ($spllast[2] == $splone[2])&& ($spllast[3] == $splone[3])) {
                 // same ip family
-                $families[] = $splone[0].'.'.$splone[1];
-                continue;
+					    $families[] = $splone[0].':'.$splone[1].':'.$splone[2].':'.$splone[3];
+					    continue;
+				    }
+                }
             }
-            $new[] = $last;
-            $last = $one;
-        }
+			$new[] = $last;
+			$last = $one;
+    	}
         $new[] = $last; // last element
         $arr = array_merge($new, $families);
         asort($arr, SORT_NATURAL);
@@ -224,19 +257,38 @@ class CGSecureHelper421
         $final = [];
         foreach ($arr as $key => $one) {
             $splone = explode('.', $one);
-            if (count($splone) == 2) {// family
-                $fam = $one;
-                $final[] = $one;
-                continue;
-            }
-            if (!$fam) {
-                $final[] = $one;
-                continue;
-            }
-            $splfam = explode('.', $fam);
-            if (($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1])) {
-                continue;
-            }
+			if (count($splone) > 1) { // IP V4
+				if (count($splone) == 2) {// family V4
+					$fam = $one;
+					$final[] = $one;
+					continue;
+				}
+				if (!$fam) {
+					$final[] = $one;
+					continue;
+				}
+				$splfam = explode('.', $fam);
+				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1])) {
+					continue;
+				}
+			}
+			// IP V6
+			$splone = explode(':', $one);
+			if (count($splone) > 1) { // IP V6
+				if (count($splone) == 4) {// family V6
+					$fam = $one;
+					$final[] = $one;
+					continue;
+				}
+				if (!$fam) {
+					$final[] = $one;
+					continue;
+				}
+				$splfam = explode(':', $fam);
+				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1]) && ($splfam[2] == $splone[2])&& ($splfam[3] == $splone[3])) {
+					continue;
+				}
+			}
             $fam = "";
             $final[] = $one;
         }

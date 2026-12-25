@@ -406,7 +406,7 @@ class Cgipcheck
         if (self::$params->blockip == 1) {
             $hackers = CGSecureHelper::get_reject_onerror_list(); // hackers with blocking errors
             self::store_htaccess($hackers);
-        } elseif (self::$params->blockip == 1) {// IPS family
+        } elseif (self::$params->blockip == 2) {// IPs family
             $hackers = CGSecureHelper::get_reject_family_list(); // hackers with blocking errors
             self::store_htaccess($hackers);
         }
