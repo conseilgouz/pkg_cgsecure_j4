@@ -4,7 +4,7 @@
 		<type>package</type>
 		<version>4.2.1</version>
         <note>
-            <item>Update : 20/12/2026</item>
+            <item>Update : 30/12/2026</item>
         </note>
         <fix>
             <item>Block IA : remove special characters in IA agent names</item>
@@ -12,10 +12,11 @@
         </fix>
         <addition>
             <item>Joomla folders specific : customize htaccess per folder</item>
-            <item>Block IP : block IPs Fmailies</item>
+            <item>Block IP : block IPs Families</item>
         </addition>
         <change>
             <item>Block Joomla Folder : new error messages</item>
+            <item>Block IA : increase latest rejected AI list size to 20</item>
         </change>
 	</changelog>
     <changelog>

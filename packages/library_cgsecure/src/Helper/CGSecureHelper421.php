@@ -89,15 +89,15 @@ class CGSecureHelper421
                 }
 			}				
 			$splip = explode(':', $ip); // IP V6
-			if (count($splip) > 4) { 
-				$family = $splip[0].':'.$splip[1].':'. $splip[2].':'.$splip[3];
+			if (count($splip) > 2) { 
+				$family = $splip[0].':'.$splip[1].':'. $splip[2];
 				if (in_array($family,$latest_ips)) {
 					return true; // already rejected family
 				}
                 if (count($latest_ips) > 1) {
 				    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
 				    $spllast = explode(':',$last);
-				    if ($spllast[0].':'.$spllast[1].':'.$spllast[2].':'.$spllast[3]  == $family) { // same family ?
+				    if ($spllast[0].':'.$spllast[1].':'.$spllast[2] == $family) { // same family ?
     					$ip = $family; // reject it
 	    			}
                 }
@@ -164,7 +164,7 @@ class CGSecureHelper421
             return true;
         }
         $latest_ais[] = strtolower(trim($agent, '._-='));
-        if (count($latest_ais) > 5) {
+        if (count($latest_ais) > 20) {
             array_shift($latest_ais);
         }
         $out = '';
@@ -235,14 +235,14 @@ class CGSecureHelper421
 			}
             $spllast = explode(':', $last);
             $splone = explode(':', $one);
-			if (count($splone) > 3){ // IP V6
-				if (in_array($splone[0].':'.$splone[1].':'.$splone[2].':'.$splone[3], $families)) {
+			if (count($splone) > 2){ // IP V6
+				if (in_array($splone[0].':'.$splone[1].':'.$splone[2], $families)) {
 					continue;
 				}
                 if (count($spllast) > 3) {
-				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])&& ($spllast[2] == $splone[2])&& ($spllast[3] == $splone[3])) {
+				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])&& ($spllast[2] == $splone[2])) {
                 // same ip family
-					    $families[] = $splone[0].':'.$splone[1].':'.$splone[2].':'.$splone[3];
+					    $families[] = $splone[0].':'.$splone[1].':'.$splone[2];
 					    continue;
 				    }
                 }
@@ -285,7 +285,7 @@ class CGSecureHelper421
 					continue;
 				}
 				$splfam = explode(':', $fam);
-				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1]) && ($splfam[2] == $splone[2])&& ($splfam[3] == $splone[3])) {
+				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1]) && ($splfam[2] == $splone[2])) {
 					continue;
 				}
 			}
