@@ -72,38 +72,39 @@ class CGSecureHelper421
         if (in_array($ip, $latest_ips)) {
             return true;
         }
-		$params = self::getParams();
-		if ($params->blockip == 2){// family
-			$splip = explode('.', $ip);
-			if (count($splip) > 2) { // IP V4
-				$family = $splip[0].'.'.$splip[1];
-				if (in_array($family,$latest_ips)) {
-					return true; // already rejected family
-				}
-                if (count($latest_ips) > 1) {
-				    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
-				    $spllast = explode('.',$last);
-				    if ($spllast[0].'.'.$spllast[1] == $family) { // same family ?
-    					$ip = $family; // reject it
-	    			}
+        $params = self::getParams();
+        if ($params->blockip == 2) {// family
+            $splip = explode('.', $ip);
+            if (count($splip) > 2) { // IP V4
+                $family = $splip[0].'.'.$splip[1];
+                if (in_array($family, $latest_ips)) {
+                    return true; // already rejected family
                 }
-			}				
-			$splip = explode(':', $ip); // IP V6
-			if (count($splip) > 2) { 
-				$family = $splip[0].':'.$splip[1].':'. $splip[2];
-				if (in_array($family,$latest_ips)) {
-					return true; // already rejected family
-				}
-                if (count($latest_ips) > 1) {
-				    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
-				    $spllast = explode(':',$last);
-				    if ($spllast[0].':'.$spllast[1].':'.$spllast[2] == $family) { // same family ?
-    					$ip = $family; // reject it
-	    			}
+                if (count($latest_ips) > 0) {
+                    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
+                    $spllast = explode('.', $last);
+                    if ($spllast[0].'.'.$spllast[1] == $family) { // same family ?
+                        $ip = $family; // reject it
+                    }
                 }
-			}				
+            }
+            $splip = explode(':', $ip); // IP V6
+            if (count($splip) > 2) {
+                $family = $splip[0].':'.$splip[1].':'. $splip[2];
+                if (in_array($family, $latest_ips) ||
+                    in_array($family.'::/64', $latest_ips)) {
+                    return true; // already rejected family
+                }
+                if (count($latest_ips) > 0) {
+                    $last = $latest_ips[count($latest_ips) - 1]; // last rejected IP
+                    $spllast = explode(':', $last);
+                    if ($spllast[0].':'.$spllast[1].':'.$spllast[2] == $family) { // same family ?
+                        $ip = $family.'::/64'; // reject it
+                    }
+                }
+            }
 
-		}
+        }
         $latest_ips[] = $ip;
         if (count($latest_ips) > 20) {
             array_shift($latest_ips);
@@ -221,35 +222,35 @@ class CGSecureHelper421
             }
             $spllast = explode('.', $last);
             $splone = explode('.', $one);
-			if (count($splone) > 2) { // IP V4
-				if (in_array($splone[0].'.'.$splone[1], $families)) {
-					continue;
-				} 
-                if (count($spllast) > 1) {
-				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])) {
-                    // same ip family
-    					$families[] = $splone[0].'.'.$splone[1];
-					    continue;
-				    }
+            if (count($splone) > 2) { // IP V4
+                if (in_array($splone[0].'.'.$splone[1], $families)) {
+                    continue;
                 }
-			}
-            $spllast = explode(':', $last);
-            $splone = explode(':', $one);
-			if (count($splone) > 2){ // IP V6
-				if (in_array($splone[0].':'.$splone[1].':'.$splone[2], $families)) {
-					continue;
-				}
-                if (count($spllast) > 3) {
-				    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])&& ($spllast[2] == $splone[2])) {
-                // same ip family
-					    $families[] = $splone[0].':'.$splone[1].':'.$splone[2];
-					    continue;
-				    }
+                if (count($spllast) > 1) {
+                    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1])) {
+                        // same ip family
+                        $families[] = $splone[0].'.'.$splone[1];
+                        continue;
+                    }
                 }
             }
-			$new[] = $last;
-			$last = $one;
-    	}
+            $spllast = explode(':', $last);
+            $splone = explode(':', $one);
+            if (count($splone) > 2) { // IP V6
+                if (in_array($splone[0].':'.$splone[1].':'.$splone[2], $families)) {
+                    continue;
+                }
+                if (count($spllast) > 3) {
+                    if (($spllast[0] == $splone[0]) && ($spllast[1] == $splone[1]) && ($spllast[2] == $splone[2])) {
+                        // same ip family
+                        $families[] = $splone[0].':'.$splone[1].':'.$splone[2].'::/64';
+                        continue;
+                    }
+                }
+            }
+            $new[] = $last;
+            $last = $one;
+        }
         $new[] = $last; // last element
         $arr = array_merge($new, $families);
         asort($arr, SORT_NATURAL);
@@ -257,38 +258,41 @@ class CGSecureHelper421
         $final = [];
         foreach ($arr as $key => $one) {
             $splone = explode('.', $one);
-			if (count($splone) > 1) { // IP V4
-				if (count($splone) == 2) {// family V4
-					$fam = $one;
-					$final[] = $one;
-					continue;
-				}
-				if (!$fam) {
-					$final[] = $one;
-					continue;
-				}
-				$splfam = explode('.', $fam);
-				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1])) {
-					continue;
-				}
-			}
-			// IP V6
-			$splone = explode(':', $one);
-			if (count($splone) > 1) { // IP V6
-				if (count($splone) == 4) {// family V6
-					$fam = $one;
-					$final[] = $one;
-					continue;
-				}
-				if (!$fam) {
-					$final[] = $one;
-					continue;
-				}
-				$splfam = explode(':', $fam);
-				if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1]) && ($splfam[2] == $splone[2])) {
-					continue;
-				}
-			}
+            if (count($splone) > 1) { // IP V4
+                if (count($splone) == 2) {// family V4
+                    $fam = $one;
+                    $final[] = $one;
+                    continue;
+                }
+                if (!$fam) {
+                    $final[] = $one;
+                    continue;
+                }
+                $splfam = explode('.', $fam);
+                if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1])) {
+                    continue;
+                }
+            }
+            // IP V6
+            $splone = explode(':', $one);
+            if (count($splone) > 1) { // IP V6
+                if ($splone[count($splone) - 1] == '/64') {// family V6
+                    $fam = $one;
+                    if (in_array($one, $final)) {// already in table
+                        continue;
+                    }
+                    $final[] = $one;
+                    continue;
+                }
+                if (!$fam) {
+                    $final[] = $one;
+                    continue;
+                }
+                $splfam = explode(':', $fam);
+                if (count($splfam) > 1 && ($splfam[0] == $splone[0]) && ($splfam[1] == $splone[1]) && ($splfam[2] == $splone[2])) {
+                    continue;
+                }
+            }
             $fam = "";
             $final[] = $one;
         }
@@ -541,14 +545,14 @@ class CGSecureHelper421
         $config  = self::getParams();
         $v6 = isset($config->blockipv6) && $config->blockipv6 == 1;
         $current = self::empty_current(self::getServerConfigFilePath(self::SERVER_CONFIG_FILE_HTACCESS));
-		$rejips = "";
-		if ($config->blockip == 1) {
-			$hackers = self::get_rejected();
-			$rejips = self::create_ips($hackers, $v6);
-		} elseif ($config->blockip == 2) {// family
-		    $hackers = self::get_reject_family_list();
-			$rejips = self::create_ips($hackers, $v6);
-		}
+        $rejips = "";
+        if ($config->blockip == 1) {
+            $hackers = self::get_rejected();
+            $rejips = self::create_ips($hackers, $v6);
+        } elseif ($config->blockip == 2) {// family
+            $hackers = self::get_reject_family_list();
+            $rejips = self::create_ips($hackers, $v6);
+        }
         if (file_exists(JPATH_ROOT.self::CGPATH .'/txt/custom.txt')) { // custom file exists : use it
             $cgFile = self::read_cgfile(JPATH_ROOT.self::CGPATH .'/txt/custom.txt');
         } else { // no custom file : use cgaccess.txt file
