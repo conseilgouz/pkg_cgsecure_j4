@@ -2,6 +2,20 @@
     <changelog>
 		<element>com_cgsecure</element>
 		<type>package</type>
+		<version>4.2.2</version>
+        <note>
+            <item>Update : 31/12/2026</item>
+        </note>
+        <fix>
+            <item>Folder Specific : suppress notice in CGSecureHelper at line 608</item>
+        </fix>
+        <change>
+            <item>Admin : use webassets to load admin script/css files</item>
+        </change>
+	</changelog>
+    <changelog>
+		<element>com_cgsecure</element>
+		<type>package</type>
 		<version>4.2.1</version>
         <note>
             <item>Update : 30/12/2026</item>

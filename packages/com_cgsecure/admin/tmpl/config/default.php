@@ -14,9 +14,16 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
 /** @var Joomla\CMS\WebAsset\WebAssetManager $wa */
+$comfield	= 'media/com_cgsecure/';
 $wa = $this->document->getWebAssetManager();
 $wa->useScript('keepalive')
     ->useScript('form.validate');
+$wa->registerAndUseStyle('cgsecure', $comfield.'css/cgsecure.css');
+$wa->registerAndUseScript('ip', $comfield.'js/ip.js');
+$wa->registerAndUseScript('reload', $comfield.'js/reload.js');
+$wa->registerAndUseScript('listfield', $comfield.'js/admin_listfield.js');
+$wa->registerAndUseScript('htaccess', $comfield.'js/htaccess.js');
+$wa->registerAndUseScript('badrobots', $comfield.'js/badrobots.js');
 ?>
 
 <div class="nr-app nr-app-config">

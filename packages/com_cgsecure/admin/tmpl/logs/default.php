@@ -192,7 +192,10 @@ for ($i = 0; $i < $n; $i++) {
                 <?php echo $this->escape($item->action);?>
             </td>
 			<td class="center">
-				<?php echo HTMLHelper::_('date', $item->attempt_date, 'Y-m-d H:i:s'); ?>
+				<?php 
+                if ($item->attempt_date) {
+                    echo HTMLHelper::_('date', $item->attempt_date, 'Y-m-d H:i:s');
+                }?>
 			</td>
 		</tr>
 		<?php

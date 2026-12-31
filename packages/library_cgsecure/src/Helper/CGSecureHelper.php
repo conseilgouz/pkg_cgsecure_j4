@@ -605,10 +605,12 @@ class CGSecureHelper
                 File::delete($dest);
             }
             $out = "";
-            foreach ($config->folderspecif as $onefolder) {
-                if ($onefolder->folder == $one) {
-                    $out = $onefolder->foldertxt;
-                    File::write($dest, $out);
+            if (isset($config->folderspecif) && $config->folderspecif) {
+                foreach ($config->folderspecif as $onefolder) {
+                    if ($onefolder->folder == $one) {
+                        $out = $onefolder->foldertxt;
+                        File::write($dest, $out);
+                    }
                 }
             }
             if (!$out) {// not found in parameters : use default file

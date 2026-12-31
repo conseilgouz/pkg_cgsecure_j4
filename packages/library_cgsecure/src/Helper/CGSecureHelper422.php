@@ -19,7 +19,7 @@ use Joomla\Filesystem\File;
 use Joomla\Filesystem\Folder;
 use Joomla\Utilities\IpHelper;
 
-class CGSecureHelper421
+class CGSecureHelper422
 {
     protected static Bool $blockipv6;
     public const CGPATH = '/media/com_cgsecure';
@@ -605,10 +605,12 @@ class CGSecureHelper421
                 File::delete($dest);
             }
             $out = "";
-            foreach ($config->folderspecif as $onefolder) {
-                if ($onefolder->folder == $one) {
-                    $out = $onefolder->foldertxt;
-                    File::write($dest, $out);
+            if (isset($config->folderspecif) && $config->folderspecif) {
+                foreach ($config->folderspecif as $onefolder) {
+                    if ($onefolder->folder == $one) {
+                        $out = $onefolder->foldertxt;
+                        File::write($dest, $out);
+                    }
                 }
             }
             if (!$out) {// not found in parameters : use default file

@@ -87,7 +87,11 @@ class JsonView extends AbstractView
         }
         if ($type == 'specif') {
             $folder = $input->get('folder');
-            $msg = self::getFolderSpecif($folder);
+            try {
+                $msg = self::getFolderSpecif($folder);
+            } catch (\Exception $e) {
+                $msg = "Err : Get Specif Folder error";
+            }
         } elseif ($type == 'robots') {
             if ($access == 0) { // delete CG Secure lines from robots.txt file and delete cg_robots dir
                 $msg = $this->delRobots();
@@ -116,21 +120,21 @@ class JsonView extends AbstractView
                 // add .htaccess in images, media, files, administrator directories
                 $this->protectdirs();
             } elseif ($access == 2) { // delete hackers IP
-				$this->config->blockip = 0;
+                $this->config->blockip = 0;
                 $msg = $this->deleteIPSHTAccess();
             } elseif ($access == 3) { // delete AI bots
                 $this->config->blockai = 0;
-				$msg = $this->deleteAIHTAccess();
+                $msg = $this->deleteAIHTAccess();
             } elseif ($access == 4) { // add AI bots
                 $this->config->blockai = 1;
                 $msg = $this->addAIHTAccess();
             } elseif ($access == 5) { // add hackers IP
                 $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
-				$this->config->blockip = 1;
+                $this->config->blockip = 1;
                 $msg = $this->addIPSHTAccess($blockipv6);
             } elseif ($access == 52) { // add hackers family IP
                 $blockipv6  = isset($this->config->blockipv6) && $this->config->blockipv6 == 1;
-				$this->config->blockip = 2;
+                $this->config->blockip = 2;
                 $msg = $this->addFamilyIPSHTAccess($blockipv6);
             } elseif ($access == 6) { // delete hackers IP V6
                 $msg = $this->addIPSV6HTAccess(false);
@@ -184,7 +188,7 @@ class JsonView extends AbstractView
                 $msg = 'ok';
             }
         }
-		$table->updateSecureParams(json_encode($this->config));
+        $table->updateSecureParams(json_encode($this->config));
         File::delete($wait);
         $arr = [];
         $arr['retour'] = $msg;
@@ -749,9 +753,11 @@ class JsonView extends AbstractView
     }
     private function getFolderSpecif(String $folder)
     {
-        foreach ($this->config->folderspecif as $one) {
-            if ($one->folder == $folder) {
-                return $one->folderspeciftxt;
+        if (isset($this->config->folderspecif) && $this->config->folderspecif) {
+            foreach ($this->config->folderspecif as $one) {
+                if ($one->folder == $folder) {
+                    return $one->folderspeciftxt;
+                }
             }
         }
         // not found in db => get default htaccess file
